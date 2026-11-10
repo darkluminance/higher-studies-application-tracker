@@ -9,6 +9,8 @@ all in one unhurried place. Built to feel like a study journal, not a deadline m
 
 [Live demo](http://138.2.100.236:3000/)
 
+<img width="1320" height="760" alt="TrackGrad_Dashboard" src="https://github.com/user-attachments/assets/4e01b2fe-4814-4006-a91b-14726443677c" />
+
 </div>
 
 ---
