@@ -20,6 +20,7 @@ export function RowActions({ onEdit, onDelete, extra }: RowActionsProps) {
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Portal>
 				<DropdownMenu.Content
+					onClick={(event) => event.stopPropagation()}
 					align="end"
 					sideOffset={4}
 					className="z-50 min-w-[150px] rounded-control border border-line-soft bg-paper-raised p-1.5 shadow-frame"

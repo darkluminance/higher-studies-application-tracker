@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type MouseEvent } from "react";
 import { Plus, Search } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
@@ -38,7 +38,26 @@ export function UniversityPage() {
 	const { data, isLoading, isError, refetch } = universities.useList();
 	const remove = universities.useRemove();
 	const dialog = useFormDialog<University>();
+	const createOpener = useRef<HTMLButtonElement | null>(null);
 	const [query, setQuery] = useState("");
+
+	const openCreate = (event: MouseEvent<HTMLButtonElement>) => {
+		createOpener.current = event.currentTarget;
+		dialog.openCreate();
+	};
+
+	const openEdit = (university: University) => {
+		createOpener.current = null;
+		dialog.openEdit(university);
+	};
+
+	const restoreCreateFocus = (event: Event) => {
+		const opener = createOpener.current;
+		createOpener.current = null;
+		if (!opener?.isConnected) return;
+		event.preventDefault();
+		opener.focus();
+	};
 
 	const filtered = useMemo(() => {
 		const list = data ?? [];
@@ -99,7 +118,7 @@ export function UniversityPage() {
 			className: "justify-self-end",
 			render: (u) => (
 				<RowActions
-					onEdit={() => dialog.openEdit(u)}
+					onEdit={() => openEdit(u)}
 					onDelete={() => remove.mutate(u.id)}
 				/>
 			),
@@ -125,7 +144,7 @@ export function UniversityPage() {
 								className="w-40 rounded-control border border-line-field bg-field py-2 pl-9 pr-3 text-[12.5px] text-ink-strong placeholder:text-ink-faint focus:border-clay focus:outline-none"
 							/>
 						</div>
-						<Button onClick={dialog.openCreate}>
+						<Button onClick={openCreate}>
 							<Plus size={16} /> Add university
 						</Button>
 					</>
@@ -142,7 +161,7 @@ export function UniversityPage() {
 						title="Let's begin the journey"
 						body="Your list is a blank page for now. Add the first university you're dreaming about — one is plenty to start."
 						action={
-							<Button onClick={dialog.openCreate}>
+							<Button onClick={openCreate}>
 								<Plus size={16} /> Add your first university
 							</Button>
 						}
@@ -167,7 +186,7 @@ export function UniversityPage() {
 									)}
 								</div>
 								<RowActions
-									onEdit={() => dialog.openEdit(u)}
+									onEdit={() => openEdit(u)}
 									onDelete={() => remove.mutate(u.id)}
 								/>
 							</div>
@@ -186,6 +205,7 @@ export function UniversityPage() {
 			<Dialog
 				open={dialog.open}
 				onOpenChange={(o) => (o ? dialog.setOpen(true) : dialog.close())}
+				onCloseAutoFocus={restoreCreateFocus}
 				title={dialog.editing ? "Edit university" : "Add a university"}
 				description="Just the essentials — you can always come back and add more."
 			>

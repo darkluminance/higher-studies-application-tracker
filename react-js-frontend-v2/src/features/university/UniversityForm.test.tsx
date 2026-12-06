@@ -41,6 +41,26 @@ describe("UniversityForm", () => {
 		expect(onSubmitted).toHaveBeenCalled();
 	});
 
+	it("keeps a rejected name available for correction and retry", async () => {
+		const user = userEvent.setup();
+		const onSubmitted = vi.fn();
+		createMutate.mockRejectedValueOnce(new Error("University name must be 255 characters or fewer"));
+		render(<UniversityForm onSubmitted={onSubmitted} onCancel={() => {}} />);
+
+		const name = screen.getByLabelText("University name");
+		const save = screen.getByRole("button", { name: "Save university" });
+		const overlong = "A".repeat(256);
+		fireEvent.change(name, { target: { value: overlong } });
+		await user.click(save);
+		expect(createMutate).toHaveBeenCalledWith(expect.objectContaining({ name: overlong }));
+		expect(name).toHaveValue(overlong);
+		expect(onSubmitted).not.toHaveBeenCalled();
+
+		fireEvent.change(name, { target: { value: "ETH Zürich" } });
+		await user.click(save);
+		await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
+	});
+
 	it("updates an existing university with its id", async () => {
 		const initial: University = {
 			id: "u1",

@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 interface DialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	onCloseAutoFocus?: (event: Event) => void;
 	title: string;
 	description?: string;
 	children: React.ReactNode;
@@ -15,6 +16,7 @@ interface DialogProps {
 export function Dialog({
 	open,
 	onOpenChange,
+	onCloseAutoFocus,
 	title,
 	description,
 	children,
@@ -25,6 +27,7 @@ export function Dialog({
 			<RadixDialog.Portal>
 				<RadixDialog.Overlay className="fixed inset-0 z-40 bg-ink/30 backdrop-blur-[2px]" />
 				<RadixDialog.Content
+					onCloseAutoFocus={onCloseAutoFocus}
 					className={cn(
 						"calm-scroll fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100vw-32px)] max-w-[680px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-card-lg border border-line-soft bg-paper-raised p-[26px] shadow-frame sm:p-7",
 						className

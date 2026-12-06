@@ -6,10 +6,13 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+	"unicode/utf8"
 
 	"github.com/darkluminance/higher-studies-application-tracker/go-server/internal/database"
 	"github.com/google/uuid"
 )
+
+const maxUniversityNameLength = 255
 
 func (apiConfig *apiConfig) handlerCreateUniversity(w http.ResponseWriter, r *http.Request, user database.User) {
 	type parameters struct {
@@ -36,6 +39,10 @@ func (apiConfig *apiConfig) handlerCreateUniversity(w http.ResponseWriter, r *ht
 		respondWithError(w, http.StatusBadRequest, fmt.Sprintf("Invalid request payload: %v", err))
 		return
 	}
+	if utf8.RuneCountInString(params.Name) > maxUniversityNameLength {
+		respondWithError(w, http.StatusBadRequest, fmt.Sprintf("University name must be %d characters or fewer", maxUniversityNameLength))
+		return
+	}
 
 	university, err := apiConfig.DB.CreateUniversity(r.Context(), database.CreateUniversityParams{
 		Name:                         params.Name,
@@ -56,6 +63,7 @@ func (apiConfig *apiConfig) handlerCreateUniversity(w http.ResponseWriter, r *ht
 	})
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, fmt.Sprintf("Failed to create university: %v", err))
+		return
 	}
 
 	createNotificationAsUniversity(apiConfig, r.Context(), params.Name, params.EarlyDeadline, params.ApplicationDeadline, user.Email, university.ID)

@@ -73,11 +73,17 @@ describe("FilterSelect", () => {
 });
 
 describe("RowActions", () => {
-	it("opens the menu and fires edit / delete", async () => {
+	it("fires pointer edit and delete without clicking the enclosing row", async () => {
 		const user = userEvent.setup();
 		const onEdit = vi.fn();
 		const onDelete = vi.fn();
-		render(<RowActions onEdit={onEdit} onDelete={onDelete} />);
+		const onRowClick = vi.fn();
+		render(
+			<div onClick={onRowClick}>
+				<span>Application row</span>
+				<RowActions onEdit={onEdit} onDelete={onDelete} />
+			</div>
+		);
 
 		await user.click(screen.getByLabelText("Row actions"));
 		await waitFor(() => expect(screen.getByText("Edit")).toBeInTheDocument());
@@ -88,6 +94,32 @@ describe("RowActions", () => {
 		await waitFor(() => expect(screen.getByText("Delete")).toBeInTheDocument());
 		await user.click(screen.getByText("Delete"));
 		expect(onDelete).toHaveBeenCalledTimes(1);
+		expect(onRowClick).not.toHaveBeenCalled();
+
+		await user.click(screen.getByText("Application row"));
+		expect(onRowClick).toHaveBeenCalledTimes(1);
+	});
+
+	it("fires keyboard edit without clicking the enclosing row", async () => {
+		const user = userEvent.setup();
+		const onEdit = vi.fn();
+		const onRowClick = vi.fn();
+		render(
+			<div onClick={onRowClick}>
+				<RowActions onEdit={onEdit} />
+			</div>
+		);
+
+		await user.tab();
+		expect(screen.getByRole("button", { name: "Row actions" })).toHaveFocus();
+		await user.keyboard("{Enter}");
+		const edit = await screen.findByRole("menuitem", { name: "Edit" });
+		await waitFor(() => expect(edit).toHaveFocus());
+		await user.keyboard("{Enter}");
+
+		expect(onEdit).toHaveBeenCalledTimes(1);
+		expect(onRowClick).not.toHaveBeenCalled();
+		expect(screen.queryByRole("menuitem", { name: "Edit" })).not.toBeInTheDocument();
 	});
 
 	it("renders extra actions", async () => {

@@ -2,11 +2,14 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log"
 	"net/http"
 
 	"github.com/darkluminance/higher-studies-application-tracker/go-server/internal/database"
 	"github.com/google/uuid"
+	"github.com/lib/pq"
 )
 
 func (apiConfig *apiConfig) handlerCreateUniversityApplication(w http.ResponseWriter, r *http.Request, user database.User) {
@@ -42,6 +45,15 @@ func (apiConfig *apiConfig) handlerCreateUniversityApplication(w http.ResponseWr
 		Remarks:                ToNullString(params.Remarks),
 	})
 	if err != nil {
+		const foreignKeyViolation = "23503"
+		var pgErr *pq.Error
+		if errors.As(err, &pgErr) && pgErr.Code == foreignKeyViolation &&
+			pgErr.Constraint == "university_application_university_id_fkey" {
+			log.Printf("Couldn't create application: %v", err)
+			respondWithError(w, http.StatusUnprocessableEntity, "The selected university does not exist")
+			return
+		}
+
 		respondWithError(w, http.StatusInternalServerError, fmt.Sprintf("Couldn't create application: %v", err))
 		return
 	}
