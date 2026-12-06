@@ -53,10 +53,15 @@ export function UniversityForm({ initial, onSubmitted, onCancel }: Props) {
 			application_deadline: fromDateInputValue(form.application_deadline),
 			early_deadline: fromDateInputValue(form.early_deadline),
 		};
-		if (initial?.id) {
-			await update.mutateAsync({ ...payload, id: initial.id });
-		} else {
-			await create.mutateAsync(payload);
+		try {
+			if (initial?.id) {
+				await update.mutateAsync({ ...payload, id: initial.id });
+			} else {
+				await create.mutateAsync(payload);
+			}
+		} catch {
+			// The mutation shows the error toast. Keep the form open so the user can retry.
+			return;
 		}
 		onSubmitted();
 	};
